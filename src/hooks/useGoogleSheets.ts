@@ -45,7 +45,10 @@ export const useGoogleSheets = () => {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({
+          error: `The sync service did not respond properly (HTTP ${response.status}). It may have timed out.`,
+        }));
+        console.error('[GoogleSheets] Sync failed:', errorData);
         throw new Error(errorData.error || 'Sync failed');
       }
 
@@ -76,7 +79,10 @@ export const useGoogleSheets = () => {
         body: JSON.stringify({ customers, orders: [], type: 'customers' }),
       });
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({
+          error: `The sync service did not respond properly (HTTP ${response.status}). It may have timed out.`,
+        }));
+        console.error('[GoogleSheets] Sync failed:', errorData);
         throw new Error(errorData.error || 'Customer sync failed');
       }
       const now = new Date();
@@ -106,7 +112,10 @@ export const useGoogleSheets = () => {
         body: JSON.stringify({ customers, orders, staffNotes: staffNotes || [], type: 'orders' }),
       });
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({
+          error: `The sync service did not respond properly (HTTP ${response.status}). It may have timed out.`,
+        }));
+        console.error('[GoogleSheets] Sync failed:', errorData);
         throw new Error(errorData.error || 'Orders sync failed');
       }
       const now = new Date();
@@ -136,7 +145,10 @@ export const useGoogleSheets = () => {
         body: JSON.stringify({ type: 'christmas-products' }),
       });
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({
+          error: `The sync service did not respond properly (HTTP ${response.status}). It may have timed out.`,
+        }));
+        console.error('[GoogleSheets] Sync failed:', errorData);
         throw new Error(errorData.error || 'Failed to fetch Christmas products');
       }
       const data = await response.json();
@@ -164,7 +176,10 @@ export const useGoogleSheets = () => {
         body: JSON.stringify({ customers, orders, staffNotes: staffNotes || [], type: 'christmas-orders' }),
       });
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({
+          error: `The sync service did not respond properly (HTTP ${response.status}). It may have timed out.`,
+        }));
+        console.error('[GoogleSheets] Sync failed:', errorData);
         throw new Error(errorData.error || 'Christmas orders sync failed');
       }
       const now = new Date();

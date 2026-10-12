@@ -185,7 +185,7 @@ exports.handler = async (event, context) => {
       statusCode: 500,
       headers,
       body: JSON.stringify({ 
-        error: 'Failed to sync data to Google Sheets',
+        error: `Failed to sync data to Google Sheets: ${error.message}`,
         details: error.message 
       })
     };
@@ -267,6 +267,7 @@ async function syncChristmasOrders(doc, orders, customers, christmasProducts, st
   const standardHeaders = ['Order ID', 'Customer ID', 'Customer Name', 'Collection Date', 'Collection Time', 'Status', 'Notes', 'Staff Comments', 'Created Date', 'Updated Date'];
   const productHeaders = christmasProducts.map(product => `${product.name} (${product.unit})`);
   const requiredHeaders = [...standardHeaders, ...productHeaders, 'Other Items'];
+  await ensureColumnCount(sheet, requiredHeaders.length);
   await sheet.setHeaderRow(requiredHeaders);
 
   // Filter incoming to christmas only
@@ -300,14 +301,14 @@ async function syncChristmasOrders(doc, orders, customers, christmasProducts, st
 
     christmasProducts.forEach(product => {
       const columnName = `${product.name} (${product.unit})`;
-      const orderItem = order.items.find(item =>
+      const orderItem = (order.items || []).find(item =>
         (item.isChristmasProduct && item.christmasProductId === product.id) ||
         (item.isChristmasProduct && item.description === product.name)
       );
       rowData[columnName] = orderItem ? orderItem.quantity.toString() : '';
     });
 
-    const otherItems = order.items
+    const otherItems = (order.items || [])
       .filter(item => !item.isChristmasProduct)
       .map(item => `${item.description} (${item.quantity} ${item.unit})`)
       .join('; ');
@@ -327,10 +328,12 @@ async function syncChristmasOrders(doc, orders, customers, christmasProducts, st
     const orderId = row.get('Order ID');
     if (incomingById[orderId]) {
       const data = incomingById[orderId];
-      for (const [key, value] of Object.entries(data)) {
-        row.set(key, value);
+      // Only write changed rows; saving every row each sync exceeds Google's write quota.
+      const changed = Object.entries(data).filter(([key, value]) => String(row.get(key) ?? '') !== String(value ?? ''));
+      if (changed.length > 0) {
+        for (const [key, value] of changed) row.set(key, value);
+        await row.save();
       }
-      await row.save();
       seenIds.add(orderId);
     } else {
       rowsToDelete.push(row);
@@ -352,6 +355,12 @@ async function syncChristmasOrders(doc, orders, customers, christmasProducts, st
   }
 
   console.log(`Christmas Orders sheet upserted: ${Object.keys(incomingById).length} active, ${rowsToDelete.length} removed, ${newRows.length} added`);
+}
+
+async function ensureColumnCount(sheet, columnCount) {
+  if (sheet.columnCount < columnCount) {
+    await sheet.resize({ rowCount: sheet.rowCount, columnCount });
+  }
 }
 
 // Sync customers to Google Sheets
@@ -439,7 +448,7 @@ async function syncDailyCollections(doc, orders, customers, date) {
   // Prepare daily collections data
   const collectionRows = dailyOrders.map(order => {
     const customer = customers.find(c => c.id === order.customerId);
-    const itemsText = order.items.map(item => 
+    const itemsText = (order.items || []).map(item =>
       `${item.description} (${item.quantity} ${item.unit})`
     ).join('; ');
 
