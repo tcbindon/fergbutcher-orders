@@ -13,6 +13,7 @@ import Orders from './components/Orders';
 import CalendarView from './components/CalendarView';
 import Settings from './components/Settings';
 import TodayChecklist from './components/TodayChecklist';
+import Production from './components/Production';
 import { AppDataProvider } from './context/AppDataContext';
 import { GoogleSheetsProvider } from './context/GoogleSheetsContext';
 import { ViewType } from './types';
@@ -60,7 +61,7 @@ function App() {
 
   // Handle URL hash navigation
   useEffect(() => {
-    const validViews: ViewType[] = ['dashboard', 'checklist', 'customers', 'orders', 'calendar', 'settings'];
+    const validViews: ViewType[] = ['dashboard', 'checklist', 'customers', 'orders', 'calendar', 'production', 'settings'];
     const handleHashChange = () => {
       const hash = window.location.hash.substring(1) as ViewType;
       if (validViews.includes(hash)) {
@@ -107,6 +108,8 @@ function App() {
         return <Orders initialStatusFilter={ordersStatusFilter} initialCollectionDate={ordersCollectionDate} initialEditOrderId={ordersEditOrderId} initialDuplicateOrderId={ordersDuplicateOrderId} onClearInitialFilter={() => { setOrdersStatusFilter(undefined); setOrdersCollectionDate(undefined); }} onClearInitialEdit={() => setOrdersEditOrderId(undefined)} onClearInitialDuplicate={() => setOrdersDuplicateOrderId(undefined)} />;
       case 'calendar':
         return <CalendarView />;
+      case 'production':
+        return <Production />;
       case 'settings':
         return <Settings />;
       default:

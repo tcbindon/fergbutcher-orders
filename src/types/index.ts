@@ -71,4 +71,4 @@ export interface EmailTemplate {
 
 export type CalendarViewMode = 'day' | 'week' | 'month';
 
-export type ViewType = 'dashboard' | 'checklist' | 'customers' | 'orders' | 'calendar' | 'settings';
+export type ViewType = 'dashboard' | 'checklist' | 'customers' | 'orders' | 'calendar' | 'production' | 'settings';

@@ -6,6 +6,7 @@ import {
   Calendar,
   Settings,
   ClipboardList,
+  ChefHat,
   Menu,
   X,
   WifiOff,
@@ -33,6 +34,7 @@ const Layout: React.FC<LayoutProps> = ({ currentView, onViewChange, onLogout, ch
     { id: 'customers' as ViewType, label: 'Customers', shortLabel: 'Customers', icon: Users },
     { id: 'orders' as ViewType, label: 'Orders', shortLabel: 'Orders', icon: ShoppingCart },
     { id: 'calendar' as ViewType, label: 'Calendar', shortLabel: 'Calendar', icon: Calendar },
+    { id: 'production' as ViewType, label: 'Production', shortLabel: 'Production', icon: ChefHat },
     { id: 'settings' as ViewType, label: 'Settings', shortLabel: 'Settings', icon: Settings },
   ];
 
