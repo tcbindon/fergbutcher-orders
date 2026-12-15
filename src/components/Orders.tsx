@@ -512,7 +512,7 @@ const Orders: React.FC<OrdersProps> = ({ initialStatusFilter, initialCollectionD
                 <span className="text-sm text-fergbutcher-green-600 font-medium">{selectedOrderIds.size} selected</span>
               )}
             </div>
-            <div className="divide-y divide-fergbutcher-gold-200 max-h-96 overflow-y-auto">
+            <div className="divide-y divide-fergbutcher-gold-200 md:max-h-[calc(100vh-10rem)] md:overflow-y-auto overscroll-contain">
               {filteredOrders.length > 0 ? (
                 filteredOrders.map((order) => {
                   const customer = customers.find(c => c.id === order.customerId);
