@@ -12,26 +12,27 @@
 
 ## Visual design & UX direction
 
-- Built with Vite + React, Tailwind CSS, lucide-react icons (per `.bolt/prompt`; no extra UI packages unless requested).
+- Vite + React, Tailwind CSS, lucide-react icons (per `.bolt/prompt`; no extra UI packages unless requested).
 - Production view: read-only, print-friendly, large readable text, usable on shop tablet and desktop.
-- Prefer clear labelling, "last updated" indicators, explicit refresh buttons, and printable checklists with paper-only tick boxes.
+- Prefer clear labelling, "last updated" indicators, explicit refresh buttons, printable checklists with paper-only tick boxes.
 
 ## Decisions, constraints & rationale
 
-- Plan agreed: separate, read-only "Production List" view that only displays existing orders — no edits, deletes, re-numbering, re-saving, or Sheets synchronisation.
-- No new database tables; no moving of live orders; do not modify order data structures.
-- **Christmas and regular orders combined into one list — do not separate them (explicit user request).**
-- **Exclude cancelled, pending, and collected orders from the production list (explicit user request); only confirmed/prepared orders count — status inclusion pending user confirmation.**
-- **Butchers mainly need total quantities, not per-customer sheets; keep customer names/order details off the main totals list.**
-- Feature details: filter by single collection day or date range (defaulting from today); aggregate item quantities across orders with distinct units kept separate (kg, each, portions, services); treat item names differing only in capitalisation/spacing as the same item; sort alphabetically; show order count behind each total; per-day totals for ranges; flag anomalous orders (missing dates/items/zero quantities); show special instructions under item totals; printing does not change order status.
-- "Production" added to main menu alongside Orders and Calendar.
-- Rollout: ship as additive feature; validate totals against current Christmas order list before relying on it; defer any "prepared" marking workflow or export.
+- Separate, read-only "Production List" view that only displays orders — no edits, deletes, re-numbering, re-saving, or Sheets synchronisation. No new tables; no moving of live orders.
+- Christmas and regular orders combined in one list (explicit user request).
+- Status inclusion resolved: include confirmed **and** prepared orders; exclude cancelled, pending, collected (explicit user request).
+- Prepared orders remain visible but clearly distinguishable: prepared quantity shown alongside remaining total; fully prepared items ticked/faded; prepared amounts marked on printed sheets too.
+- Different units always stay on separate lines (explicit user request).
+- Item name handling: merge only capitals/spacing automatically. For hand-typed variants (e.g. "beef sausages" vs "traditional beef sausages"), avoid auto-merging by shared words (risky, e.g. "pork and beef sausages"); instead staff-managed name groupings stored separately from orders. Similar-names panel suggests groupings; staff can group, or mark as genuinely different; groupings viewable/renamed/undoable; grouped totals expandable to show source names. Optional post-Christmas: typeahead suggestions from previously used names during order entry.
+- Feature details: filter by single collection day or date range (defaulting from today); aggregate quantities across orders; alphabetical sort; order count behind each total; per-day totals for ranges; flag anomalous orders (missing dates/items/zero quantities); special instructions under item totals; printing never changes order status.
+- "Production" in main menu alongside Orders and Calendar.
+- Rollout: additive feature; validate totals against current Christmas order list before relying on it; defer "prepared marking" workflow/export.
 - Google Sheets remains a separate backup/reporting feature, not part of live production workflow.
-- Authentication requirements exist for the app but no secrets stored in memory (never store passwords, PINs, tokens, or recovery codes here).
+- Authentication requirements exist; never store passwords, PINs, tokens, or recovery codes in memory.
 
 ## Open questions & assumptions
 
-- Unresolved: whether "prepared" orders should stay in totals or only "confirmed" (i.e. what still needs making).
-- Unresolved: whether same-name items with different units should always remain separate lines.
-- Open from earlier: whether staff want daily totals, per-customer sheets, or both (totals-first direction now indicated).
-- Assumption: "prepared" marking workflow may be requested later for authorised staff — keep separate from initial version.
+- Unresolved: who may create item name groupings — any staff or restricted roles?
+- Unresolved: should Production open on today only, or today plus following days?
+- Assumption: typeahead suggestions for order entry deferred until after Christmas to avoid changing entry workflow in season.
+- Assumption: prepared-marking workflow may be requested later for authorised staff — kept out of initial version.
