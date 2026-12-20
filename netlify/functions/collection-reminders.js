@@ -15,45 +15,73 @@
 const RESEND_API_URL = 'https://api.resend.com/emails';
 const PHP_API_BASE = 'https://orders.fergbutcher.com/api';
 
-// Default collection-reminder template (used by the scheduled job
-// since templates live in client localStorage and aren't reachable here)
-const DEFAULT_REMINDER_TEMPLATE = {
-  subject: 'Reminder: Your order is ready for collection tomorrow',
-  body: `Hi {firstName},
+// Keep in step with the collection-reminder entry in src/config/emailTemplates.ts
+const REMINDER_TEMPLATE = {
+  subject: 'Fergbutcher Collection Reminder',
+  body: `Dear {firstName},
 
-Just a friendly reminder that your order #{orderId} is scheduled for collection tomorrow, {collectionDate}{collectionTime}.
+This is a friendly reminder that the following order is ready for collection tomorrow.
 
-Order items:
+Order Details:
 {orderItems}
 
-If you need to change your collection time, please give us a call.
+Collection Date: {collectionDate} {collectionTime}
 
-Thanks,
-Fergbutcher`,
+*Please note that our opening hours on the 23rd and 24th December are 7am - 6pm, then we will be closed on Christmas day.
+
+We look forward to seeing you!
+
+Best regards,
+Fergbutcher Team`,
 };
+
+const SIGNATURE_IMG_URL = 'https://orders.fergbutcher.com/Official_Ferg_Signatures_(3.png';
 
 const htmlEscape = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
 
-const textToHtml = (text) =>
-  htmlEscape(text).replace(/\n/g, '<br>');
+// Same layout as buildHtml in src/services/emailService.ts
+const buildHtml = (text) => `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;font-family:Arial,sans-serif;background:#f5f5f5;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;">
+    <tr><td align="center" style="padding:32px 16px;">
+      <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+        <tr><td style="padding:32px 36px;color:#333333;font-size:15px;line-height:1.6;">
+          ${htmlEscape(text).replace(/\n/g, '<br>')}
+        </td></tr>
+        <tr><td style="padding:0;">
+          <img src="${SIGNATURE_IMG_URL}" alt="Fergbutcher signature" width="600" style="display:block;width:100%;max-width:600px;border:0;">
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
 
-const formatCollectionDate = (dateStr) => {
-  if (!dateStr) return '';
-  try {
-    return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-NZ', {
-      weekday: 'long', day: 'numeric', month: 'long',
-    });
-  } catch {
-    return dateStr;
+// Matches formatCollectionDate in src/utils/emailUtils.ts
+const formatCollectionDate = (dateStr, order) => {
+  if (!dateStr) return 'No date set';
+  const formatted = new Date(dateStr + 'T00:00:00').toLocaleDateString('en-NZ', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+  });
+  if (order.isRecurring && order.recurrencePattern) {
+    return `${formatted} (recurring ${order.recurrencePattern})`;
   }
+  return formatted;
+};
+
+const formatQuantity = (qty) => {
+  const n = Number(qty);
+  return Number.isFinite(n) ? n.toLocaleString('en-NZ') : String(qty ?? '');
 };
 
 const populateTemplate = (tmpl, order, customer) => {
   const itemsText = (order.items || [])
-    .map(i => `- ${i.quantity} ${i.unit} ${i.description}`)
+    .map(i => `• ${i.description} (${formatQuantity(i.quantity)} ${i.unit})`)
     .join('\n');
   const data = {
     firstName: customer.firstName || '',
@@ -61,8 +89,8 @@ const populateTemplate = (tmpl, order, customer) => {
     email: customer.email || '',
     orderId: order.id,
     orderItems: itemsText,
-    collectionDate: formatCollectionDate(order.collectionDate),
-    collectionTime: order.collectionTime ? ` at ${order.collectionTime}` : '',
+    collectionDate: formatCollectionDate(order.collectionDate, order),
+    collectionTime: order.collectionTime || 'TBC',
     additionalNotes: order.additionalNotes || '',
   };
   const fill = (str) => str.replace(/\{(\w+)\}/g, (_, k) => data[k] ?? '');
@@ -197,13 +225,13 @@ exports.handler = async (event, context) => {
       continue;
     }
 
-    const { subject, body } = populateTemplate(DEFAULT_REMINDER_TEMPLATE, order, customer);
+    const { subject, body } = populateTemplate(REMINDER_TEMPLATE, order, customer);
     const resendBody = {
       from: fromAddress,
       to: customer.email,
       subject,
       text: body,
-      html: textToHtml(body),
+      html: buildHtml(body),
     };
     if (replyTo) resendBody.reply_to = replyTo;
 

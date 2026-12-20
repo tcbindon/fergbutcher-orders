@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { User, Calendar, Clock, Package, FileText, Pencil, Copy, Mail, Send, Gift, RefreshCw, Loader2, ExternalLink, StickyNote } from 'lucide-react';
 import { Order, Customer } from '../types';
 import OrderTimeline from './OrderTimeline';
-import { useEmailTemplates } from '../hooks/useEmailTemplates';
+import { getEmailTemplate } from '../config/emailTemplates';
 import { useAppData } from '../context/AppDataContext';
 import { generateEmailData, populateTemplate, openEmailClient } from '../utils/emailUtils';
 import { sendTemplateEmail, emailSettings } from '../services/emailService';
@@ -28,14 +28,13 @@ const OrderDetail: React.FC<OrderDetailProps> = ({
   onStatusChange,
   onViewCustomer
 }) => {
-  const { templates, getTemplate } = useEmailTemplates();
   const { addStaffNote } = useAppData();
   const [sendingTemplate, setSendingTemplate] = useState<string | null>(null);
   const [fromAddress, setFromAddress] = useState<string>('');
 
   const handleSendEmail = async (templateId: string) => {
     if (!customer) { toast.error('Customer information not available'); return; }
-    const template = getTemplate(templateId);
+    const template = getEmailTemplate(templateId);
     if (!template) { toast.error('Email template not found'); return; }
     const emailTypeNames = { 'order-received': 'Order Received', 'order-confirmed': 'Order Confirmed', 'collection-reminder': 'Collection Reminder' };
     const emailTypeName = emailTypeNames[templateId as keyof typeof emailTypeNames] || templateId;
@@ -309,7 +308,7 @@ const OrderDetail: React.FC<OrderDetailProps> = ({
             <button
               onClick={() => {
                 if (!customer) return;
-                const template = getTemplate('order-received');
+                const template = getEmailTemplate('order-received');
                 if (!template) return;
                 const emailData = generateEmailData(order, customer);
                 openEmailClient(customer.email, populateTemplate(template.subject, emailData), populateTemplate(template.body, emailData));

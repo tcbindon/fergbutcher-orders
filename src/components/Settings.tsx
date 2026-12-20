@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Save, Download, Upload, Mail, Database, Shield, AlertTriangle, CheckCircle, ExternalLink, FolderSync as Sync, Settings as SettingsIcon, Clock, FileText, Trash2, Gift, RefreshCw, Loader2, Send, Bell, X } from 'lucide-react';
 import { useGoogleSheetsContext } from '../context/GoogleSheetsContext';
 import { useAppData } from '../context/AppDataContext';
-import { useEmailTemplates } from '../hooks/useEmailTemplates';
+import { EMAIL_TEMPLATES } from '../config/emailTemplates';
 import { useChristmasProducts } from '../hooks/useChristmasProducts';
 import backupService, { BackupMeta } from '../services/backupService';
 import errorLogger from '../services/errorLogger';
@@ -32,7 +32,6 @@ const Settings: React.FC = () => {
 
   const { isConnected, isLoading, error, lastSync, syncAll, disconnect, startHourlySync } = useGoogleSheetsContext();
   const { customers, setAllCustomers, orders, setAllOrders, staffNotes, setAllStaffNotes } = useAppData();
-  const { templates, updateTemplate, resetToDefaults } = useEmailTemplates();
   const {
     products: christmasProducts,
     loading: productsLoading,
@@ -297,42 +296,27 @@ const Settings: React.FC = () => {
           {activeTab === 'email' && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-lg font-semibold text-fergbutcher-black-900 mb-4">Email Templates</h3>
-                <p className="text-fergbutcher-green-400 mb-6">
-                  Customize email templates sent to customers. Use placeholders like {'{firstName}'}, {'{lastName}'}, {'{orderItems}'} for dynamic content.
+                <h3 className="text-lg font-semibold text-fergbutcher-black-900 mb-2">Email Templates</h3>
+                <p className="text-fergbutcher-green-400">
+                  This is the exact wording customers receive, from every device and from the 9am reminders. The signature image is added at the bottom of every email.
                 </p>
-                <div className="mb-4">
-                  <button
-                    onClick={resetToDefaults}
-                    className="text-sm bg-fergbutcher-gold-100 text-fergbutcher-gold-700 px-3 py-1 rounded-lg hover:bg-fergbutcher-gold-200 transition-colors"
-                  >
-                    Reset to Defaults
-                  </button>
-                </div>
+                <p className="text-sm text-fergbutcher-green-700 mt-2">
+                  The wording is fixed so every email stays consistent. To change it, ask your developer.
+                </p>
               </div>
 
               <div className="space-y-6">
-                {templates.map((template) => (
+                {EMAIL_TEMPLATES.filter(t => t.id !== 'order-received').map((template) => (
                   <div key={template.id} className="border border-fergbutcher-gold-300 rounded-lg p-4">
                     <h4 className="font-medium text-fergbutcher-black-900 mb-3">{template.name}</h4>
                     <div className="space-y-3">
                       <div>
-                        <label className="block text-sm font-medium text-fergbutcher-gold-700 mb-1">Subject</label>
-                        <input
-                          type="text"
-                          value={template.subject}
-                          onChange={(e) => updateTemplate(template.id, { subject: e.target.value })}
-                          className="w-full px-3 py-2 border border-fergbutcher-gold-300 rounded-lg focus:ring-2 focus:ring-fergbutcher-green-600 focus:border-transparent"
-                        />
+                        <p className="text-sm font-medium text-fergbutcher-gold-700 mb-1">Subject</p>
+                        <p className="px-3 py-2 bg-fergbutcher-gold-50 border border-fergbutcher-gold-200 rounded-lg text-fergbutcher-black-900">{template.subject}</p>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-fergbutcher-gold-700 mb-1">Body</label>
-                        <textarea
-                          rows={8}
-                          value={template.body}
-                          onChange={(e) => updateTemplate(template.id, { body: e.target.value })}
-                          className="w-full px-3 py-2 border border-fergbutcher-gold-300 rounded-lg focus:ring-2 focus:ring-fergbutcher-green-600 focus:border-transparent"
-                        />
+                        <p className="text-sm font-medium text-fergbutcher-gold-700 mb-1">Message</p>
+                        <p className="px-3 py-2 bg-fergbutcher-gold-50 border border-fergbutcher-gold-200 rounded-lg text-fergbutcher-black-900 whitespace-pre-line leading-relaxed">{template.body}</p>
                       </div>
                     </div>
                   </div>
@@ -340,20 +324,13 @@ const Settings: React.FC = () => {
               </div>
 
               <div className="bg-fergbutcher-green-50 border border-fergbutcher-green-200 rounded-lg p-4">
-                <h4 className="font-medium text-fergbutcher-black-900 mb-2">Available Placeholders</h4>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
-                  <code className="bg-white px-2 py-1 rounded border border-fergbutcher-gold-200">{'{firstName}'}</code>
-                  <code className="bg-white px-2 py-1 rounded border border-fergbutcher-gold-200">{'{lastName}'}</code>
-                  <code className="bg-white px-2 py-1 rounded border border-fergbutcher-gold-200">{'{email}'}</code>
-                  <code className="bg-white px-2 py-1 rounded border border-fergbutcher-gold-200">{'{orderId}'}</code>
-                  <code className="bg-white px-2 py-1 rounded border border-fergbutcher-gold-200">{'{orderItems}'}</code>
-                  <code className="bg-white px-2 py-1 rounded border border-fergbutcher-gold-200">{'{collectionDate}'}</code>
-                  <code className="bg-white px-2 py-1 rounded border border-fergbutcher-gold-200">{'{collectionTime}'}</code>
-                  <code className="bg-white px-2 py-1 rounded border border-fergbutcher-gold-200">{'{additionalNotes}'}</code>
-                </div>
-                <p className="text-xs text-fergbutcher-green-700 mt-2">
-                  Templates are automatically saved as you type. Collection time will show "TBC" if not specified.
-                </p>
+                <h4 className="font-medium text-fergbutcher-black-900 mb-2">What the words in curly brackets mean</h4>
+                <ul className="text-sm text-fergbutcher-black-900 space-y-1">
+                  <li><code className="bg-white px-1.5 py-0.5 rounded border border-fergbutcher-gold-200">{'{firstName}'}</code> the customer's first name</li>
+                  <li><code className="bg-white px-1.5 py-0.5 rounded border border-fergbutcher-gold-200">{'{orderItems}'}</code> each item on its own line, e.g. "&bull; Quarter Ham (1 each)"</li>
+                  <li><code className="bg-white px-1.5 py-0.5 rounded border border-fergbutcher-gold-200">{'{collectionDate}'}</code> the collection day written out in full</li>
+                  <li><code className="bg-white px-1.5 py-0.5 rounded border border-fergbutcher-gold-200">{'{collectionTime}'}</code> the collection time, or "TBC" if none is set</li>
+                </ul>
               </div>
             </div>
           )}

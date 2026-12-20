@@ -6,7 +6,8 @@
 // ============================================================
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { Order, Customer, EmailTemplate } from '../types';
+import { Order, Customer } from '../types';
+import { getEmailTemplate } from '../config/emailTemplates';
 
 import { useUndo } from './useUndo';
 import errorLogger from '../services/errorLogger';
@@ -21,33 +22,6 @@ const parseDateLocal = (s: string) => {
 };
 const formatDateLocal = (dt: Date) =>
   `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-
-const defaultEmailTemplates: EmailTemplate[] = [
-  {
-    id: 'order-received',
-    name: 'Order Request Received',
-    subject: 'Order Request Received - Fergbutcher',
-    body: 'Dear {firstName},\\n\\nThank you for your order request! We have received your order and will review it shortly.\\n\\nOrder Details:\\n{orderItems}\\n\\nCollection Date: {collectionDate}\\nCollection Time: {collectionTime}\\n\\nWe will confirm your order within 24 hours.\\n\\nBest regards,\\nFergbutcher Team',
-  },
-  {
-    id: 'order-confirmed',
-    name: 'Order Confirmed',
-    subject: 'Order Confirmed - Ready for Collection',
-    body: 'Dear {firstName},\\n\\nGreat news! Your order has been confirmed and will be ready for collection.\\n\\nOrder Details:\\n{orderItems}\\n\\nCollection Date: {collectionDate}\\nCollection Time: {collectionTime}\\n\\nPlease arrive at your scheduled collection time. We look forward to seeing you!\\n\\nBest regards,\\nFergbutcher Team',
-  },
-];
-
-function getTemplateFromStorage(templateId: string): EmailTemplate | null {
-  try {
-    const saved = localStorage.getItem('fergbutcher_email_templates');
-    if (saved) {
-      const templates: EmailTemplate[] = JSON.parse(saved);
-      const savedTemplate = templates.find(t => t.id === templateId);
-      if (savedTemplate) return savedTemplate;
-    }
-  } catch { /* use the built-in template */ }
-  return defaultEmailTemplates.find(t => t.id === templateId) || null;
-}
 
 async function autoSendOrderEmail(
   order: Order,
@@ -82,9 +56,9 @@ async function autoSendOrderEmail(
       console.warn('[autoSendOrderEmail] Skipping — already sent for this order/template');
       return;
     }
-    const template = getTemplateFromStorage(templateId);
+    const template = getEmailTemplate(templateId);
     if (!template) {
-      console.warn('[autoSendOrderEmail] Skipping — template not found in localStorage:', templateId);
+      console.warn('[autoSendOrderEmail] Skipping — template not found:', templateId);
       return;
     }
     console.log('[autoSendOrderEmail] Sending email to:', customer.email, 'template:', templateId);
