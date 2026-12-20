@@ -112,7 +112,7 @@ export const emailLog = {
   },
 };
 
-const SIGNATURE_IMG_URL = 'https://orders.fergbutcher.com/Official_Ferg_Signatures_(3.png';
+const SIGNATURE_IMG_URL = 'https://fergbutcher-orders.netlify.app/Official_Ferg_Signatures_%283.png';
 
 function buildHtml(bodyText: string): string {
   const bodyHtml = bodyText

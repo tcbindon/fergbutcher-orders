@@ -51,7 +51,7 @@ This is a friendly reminder that the following order is ready for collection tom
 Order Details:
 {orderItems}
 
-Collection Date: {collectionDate} {collectionTime}
+Collection Date: {collectionDate} Time: {collectionTime}
 
 *Please note that our opening hours on the 23rd and 24th December are 7am - 6pm, then we will be closed on Christmas day.
 

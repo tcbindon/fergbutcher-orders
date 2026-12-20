@@ -25,7 +25,7 @@ This is a friendly reminder that the following order is ready for collection tom
 Order Details:
 {orderItems}
 
-Collection Date: {collectionDate} {collectionTime}
+Collection Date: {collectionDate} Time: {collectionTime}
 
 *Please note that our opening hours on the 23rd and 24th December are 7am - 6pm, then we will be closed on Christmas day.
 
@@ -35,7 +35,7 @@ Best regards,
 Fergbutcher Team`,
 };
 
-const SIGNATURE_IMG_URL = 'https://orders.fergbutcher.com/Official_Ferg_Signatures_(3.png';
+const SIGNATURE_IMG_URL = 'https://fergbutcher-orders.netlify.app/Official_Ferg_Signatures_%283.png';
 
 const htmlEscape = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({
